@@ -83,6 +83,7 @@ namespace API.Controllers
 
             if(!result)
                 return Unauthorized("Invalid Password");
+           
             /*
                         using var hmac = new HMACSHA512(user.PasswordSalt);
 
@@ -103,10 +104,11 @@ namespace API.Controllers
             return await user.ToDto(tokenService);
         }
 
-            /*private async Task<bool> EmailExists(string email)
-            {
+        /*private async Task<bool> EmailExists(string email)
+        {
                 return await context.Users.AnyAsync(x => x.Email!.ToLower() == email.ToLower());
-            }*/
+        }*/
+            
     [HttpPost("refresh-token")]
     public async Task<ActionResult<UserDto>> RefreshToken()
     {
@@ -126,22 +128,22 @@ namespace API.Controllers
     }
 
     private async Task SetRefreshTokenCookie(AppUser user)
+    {
+        var refreshToken = tokenService.GenerateRefreshToken();
+        user.RefreshToken = refreshToken;
+        user.RefreshTokenExpiry = DateTime.UtcNow.AddDays(7);
+        await userManager.UpdateAsync(user);
+
+        var cookieOptions = new CookieOptions
         {
-            var refreshToken = tokenService.GenerateRefreshToken();
-            user.RefreshToken = refreshToken;
-            user.RefreshTokenExpiry = DateTime.UtcNow.AddDays(7);
-            await userManager.UpdateAsync(user);
+            HttpOnly = true,
+            Secure = true,
+            SameSite = SameSiteMode.Strict,
+            Expires = DateTime.UtcNow.AddDays(7)
+        };
 
-            var cookieOptions = new CookieOptions
-            {
-                HttpOnly = true,
-                Secure = true,
-                SameSite = SameSiteMode.Strict,
-                Expires = DateTime.UtcNow.AddDays(7)
-            };
-
-            Response.Cookies.Append("refreshToken", refreshToken, cookieOptions);
-        }
+        Response.Cookies.Append("refreshToken", refreshToken, cookieOptions);
+    }
 
     }
 }

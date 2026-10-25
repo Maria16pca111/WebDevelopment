@@ -4,6 +4,8 @@ import { RegisterCreds, User } from '../../types/user';
 import { tap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { LikesServicesService } from './likes-services.service';
+import { PresenceService } from './presence.service';
+import { HubConnectionState } from '@microsoft/signalr';
 
 @Injectable({
   providedIn: 'root'
@@ -11,6 +13,7 @@ import { LikesServicesService } from './likes-services.service';
 export class AccountService {
   private http = inject(HttpClient);
   private likeServices = inject(LikesServicesService);
+  private presenceService = inject(PresenceService);
   currentUser = signal<User | null>(null);
 
   baseUrl = environment.apiUrl;
@@ -42,13 +45,14 @@ export class AccountService {
           this.logout();
         }
       })
-    }, 10*1000)
+    }, 5*10*1000)
   }
 
   register(creds: RegisterCreds) {
     return this.http.post<User>(this.baseUrl + 'account/register', creds, {withCredentials: true}).pipe(
       tap(user => {
         if (user) {
+          
           this.setCurrentUser(user);
           this.startTokenRefreshInterval();
         }
@@ -57,10 +61,14 @@ export class AccountService {
   }
 
   setCurrentUser(user: User) {
+    
     user.roles = this.getRolesFromToken(user);
     //localStorage.setItem('user', JSON.stringify(user));
     this.currentUser.set(user);
     this.likeServices.getLikeIds();
+    if(this.presenceService.hubConnection?.state !== HubConnectionState.Connected){
+     this.presenceService.createHubConnection(user);
+    }
   }
 
   logout() {

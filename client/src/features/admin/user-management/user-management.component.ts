@@ -39,15 +39,15 @@ export class UserManagementComponent implements OnInit{
     const isChecked = (event.target as HTMLInputElement).checked;
 
     if(isChecked)
-      this.selectedUser.roles.push(role);
+      this.selectedUser.roles?.push(role);
     else
-      this.selectedUser.roles = this.selectedUser.roles.filter(r=>r !== role);
+      this.selectedUser.roles = this.selectedUser.roles?.filter(r=>r !== role);
   }
 
   updateRoles()
   {
     if(!this.selectedUser)return;
-    this.adminService.updateUserRoles(this.selectedUser.id.toString(), this.selectedUser.roles).subscribe({
+    this.adminService.updateUserRoles(this.selectedUser.id.toString(), this.selectedUser.roles!).subscribe({
         next: updateRoles => {
           this.users.update(users => users.map(u=> {
             if(u.id === this.selectedUser?.id)

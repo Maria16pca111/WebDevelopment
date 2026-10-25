@@ -1,0 +1,40 @@
+using System;
+using System.Collections.Concurrent;
+using Microsoft.CodeAnalysis.Elfie.Serialization;
+
+namespace API.SingalR;
+
+public class PresenceTracker
+{
+    private static readonly ConcurrentDictionary<string,
+         ConcurrentDictionary<string, byte>> onlineUsers = new();
+
+
+    public Task UserConnected(string userId, string connectionId)
+    {
+        var connections = onlineUsers.GetOrAdd(userId, _ => 
+        new ConcurrentDictionary<string, byte>());
+
+        connections.TryAdd(connectionId, 0);
+
+        return Task.CompletedTask;
+    }
+
+    public Task UserDisConnected(string userId, string connectionId)
+    {
+        if(onlineUsers.TryGetValue(userId, out var connections))
+        {
+            connections.TryRemove(connectionId, out _);
+            if (connections.IsEmpty)
+            {
+                onlineUsers.TryRemove(userId, out _);
+            }
+        }
+        return Task.CompletedTask;
+    }
+
+    public Task<string[]> GetOnlineUsers()
+    {
+        return Task.FromResult(onlineUsers.Keys.OrderBy(k=>k).ToArray());
+    }
+}

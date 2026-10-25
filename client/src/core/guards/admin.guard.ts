@@ -7,8 +7,8 @@ export const adminGuard: CanActivateFn = (route, state) => {
   const accountService = inject(AccountService);
   const toast = inject(ToastServiceService);
 
-  if((accountService.currentUser()?.roles.includes('Admin'))
-    || (accountService.currentUser()?.roles.includes('Moderator')))
+  if((accountService.currentUser()?.roles?.includes('Admin'))
+    || (accountService.currentUser()?.roles?.includes('Moderator')))
   {
     return true;
   }

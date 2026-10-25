@@ -1,7 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { AccountService } from './account.service';
-import { of, tap } from 'rxjs';
-import { LikesServicesService } from './likes-services.service';
+import { tap } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -9,7 +8,6 @@ import { LikesServicesService } from './likes-services.service';
 export class InitServiceService {
 
   private accountService = inject(AccountService);
-  private likesService = inject(LikesServicesService);
   
   init()
   {
@@ -17,8 +15,7 @@ export class InitServiceService {
       tap(user => {
         if(user)
         {
-          this.accountService.currentUser.set(user);
-          this.likesService.getLikeIds();
+          this.accountService.setCurrentUser(user);
           this.accountService.startTokenRefreshInterval();
         }
       })
