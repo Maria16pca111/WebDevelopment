@@ -34,7 +34,7 @@ export const routes: Routes = [
                 component: MemberDetailedComponent,
                 children:[
                       {path:'', redirectTo:'profile', pathMatch:'full'},
-                    {path:'profile', component: MemberProfileComponent, title:'Profile',
+                      {path:'profile', component: MemberProfileComponent, title:'Profile',
                         canDeactivate: [preventUnsavedChangesGuard]
 
                     },

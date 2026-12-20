@@ -52,7 +52,8 @@ builder.Services.AddIdentityCore<AppUser>(opt =>
 }).AddRoles<IdentityRole>()
 .AddEntityFrameworkStores<AppDbContext>();
 
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+builder.Services.AddAuthentication
+    (JwtBearerDefaults.AuthenticationScheme)
 .AddJwtBearer(option =>
 {
     var tokenKey = builder.Configuration["TokenKey"] ?? throw new InvalidOperationException("TokenKey not found - Program.cs");
@@ -98,6 +99,7 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapHub<PresenceHub>("hubs/presence");
+app.MapHub<MessageHub>("hubs/messages");
 
 using var scope = app.Services.CreateScope();
 var services = scope.ServiceProvider;
@@ -106,12 +108,14 @@ try
     var context = services.GetRequiredService<AppDbContext>();
     var userManager = services.GetRequiredService<UserManager<AppUser>>();
     await context.Database.MigrateAsync(); // Apply any pending migrations at startup.
+    await context.Connections.ExecuteDeleteAsync();
     await Seed.SeedUsers(userManager); // Seed the database with initial user data.
 }
 catch (Exception ex)
 {
     var logger = services.GetRequiredService<ILogger<Program>>();
     logger.LogError(ex, "An error occurred during migration or seeding.");
+    throw;
 }
 
 app.Run();
