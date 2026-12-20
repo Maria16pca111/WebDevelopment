@@ -1,14 +1,16 @@
 <div class="flex flex-col w-full h-[70vh]">
     <div class="flex flex-col flex-grow overflow-auto">
 
-        @for (message of messages(); track message.id;)
+        @for (message of messageService.messageThread(); track message.id;)
         {
             <div
                     class="chat"
                     [class.chat-start] ="!message.currentUserGender"
                     [class.chat-end]="message.currentUserGender"
                 >
-                <div class="chat-image avatar">
+                <div class="chat-image avatar"
+                   [class.avatar-online]="presenceService.onlineUsers().includes(
+                    message.senderId || message.recipientId)">
                     <div class="w-10 rounded-full">
                     <img
                         alt="Image of User"
@@ -28,11 +30,10 @@
                 }
                 @else if (message.currentUserGender && !message.dateRead)
                 {
-                    <div class="chat-footer opacity-50"> Not read </div>
+                    <div class="chat-footer opacity-50"> Delivered </div>
                 }
                 @else
                 {
-                    <div class="chat-footer opacity-50">Delivered</div>
                 }
                 </div>
         }

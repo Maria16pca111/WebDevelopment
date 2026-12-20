@@ -4,6 +4,7 @@ import { filter } from 'rxjs';
 import { AgePipe } from '../../../core/pipes/age.pipe';
 import { AccountService } from '../../../core/services/account.service';
 import { MemberServiceService } from '../../../core/services/member-service.service';
+import { PresenceService } from '../../../core/services/presence.service';
 
 @Component({
   selector: 'app-member-detailed',
@@ -16,6 +17,7 @@ export class MemberDetailedComponent implements OnInit{
   private accountService = inject(AccountService);
   protected memberService = inject(MemberServiceService)
   private router = inject(Router);
+  protected presenceService = inject(PresenceService)
   //protected member$?: Observable<Member>;
   protected title = signal('Profile');
   protected isCurrentUser = computed(()=> {

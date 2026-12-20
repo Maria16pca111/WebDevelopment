@@ -1,8 +1,11 @@
+using System.Text.RegularExpressions;
+using API.Entities;
 using datingapp.API.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Group = API.Entities.Group;
 
 namespace datingapp.API.Data
 {
@@ -16,15 +19,19 @@ namespace datingapp.API.Data
 
         public DbSet<Message> Messages { get; set; }
 
+        public DbSet<Group> Groups {get; set;}
+
+        public DbSet<Connection> Connections {get; set;}
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
             modelBuilder.Entity<IdentityRole>()
             .HasData(
-                new IdentityRole { Id = "member-id", Name="Member", NormalizedName ="MEMBER"},
-                new IdentityRole { Id = "moderator-id", Name="Moderator", NormalizedName ="MODERATOR"},
-                new IdentityRole { Id = "admin-id", Name="Admin", NormalizedName ="ADMIN"}
+                new IdentityRole { Id = "member-id", Name="Member", NormalizedName ="MEMBER", ConcurrencyStamp = "b281550f-3f29-455b-b49c-8efecd06afc7"},
+                new IdentityRole { Id = "moderator-id", Name="Moderator", NormalizedName ="MODERATOR", ConcurrencyStamp = "9ca17b99-80be-4818-bb7c-5076e3359f8c"},
+                new IdentityRole { Id = "admin-id", Name="Admin", NormalizedName ="ADMIN", ConcurrencyStamp = "4ab9e877-6a67-4577-b41f-fe4ba3787f04"}
             );
 
             modelBuilder.Entity<Message>()
